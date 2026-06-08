@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: multi-cntr-pod
+spec:
+  containers:
+    - name: writer
+      image: busybox
+      command: ["/bin/bash","-c"]
+      args: ["while true; do echo $(date) writing data to shared volume >> /shared/logs.txt; sleep 5; done"]
+      volumeMounts:
+        - name: shared-data
+          mountPath: /shared
+    - name: reader     #Helper container/sidecar
+      image: busybox
+      command: ["/bin/bash","-c"]
+      args: ["tail -f /shared/logs.txt"]
+      volumeMounts:
+        - name: shared-data
+          mountPath: /shared
+  volumes:
+    - name: shared-data
+      emptyDir: {}
